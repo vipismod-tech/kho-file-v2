@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script>(function(){function fmt(v){if(v instanceof Error)return v.message||String(v);if(v&&typeof v==='object'){try{return JSON.stringify(v);}catch(x){}}return String(v==null?'':v);}function send(lvl,msg){try{window.parent.postMessage({source:'btoan-web-demo',level:lvl,message:String(msg||'')},'*');}catch(e){}}window.addEventListener('error',function(e){if(e&&e.target&&e.target!==window){if(e.target.tagName==='IMG'&&!e.target.dataset.btoanFallback){e.target.dataset.btoanFallback='1';e.target.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22240%22%20viewBox%3D%220%200%20400%20240%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23e0e7ff%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23c7d2fe%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20rx%3D%2214%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22155%22%20cy%3D%2295%22%20r%3D%2222%22%20fill%3D%22%23818cf8%22%20opacity%3D%220.65%22%2F%3E%3Cpath%20d%3D%22M90%20185%20L165%20120%20L220%20165%20L265%20130%20L325%20185%20Z%22%20fill%3D%22%236366f1%22%20opacity%3D%220.55%22%2F%3E%3C%2Fsvg%3E';e.target.style.objectFit='cover';}else if(e.target.tagName==='SCRIPT'||e.target.tagName==='LINK'){send('error','Không tải được tài nguyên: '+(e.target.src||e.target.href||e.target.tagName));}return;}var msg=(e&&e.error&&e.error.message)?e.error.message:(e&&e.message&&e.message!=='Script error.'?e.message:'Lỗi thực thi JavaScript');var loc=(e&&e.lineno)?(' (dòng '+e.lineno+(e.colno?':'+e.colno:'')+')'):'';send('error',msg+loc);},true);window.addEventListener('unhandledrejection',function(e){send('error','Promise lỗi: '+fmt(e&&e.reason));});var origErr=console.error;console.error=function(){try{var parts=[];for(var i=0;i<arguments.length;i++)parts.push(fmt(arguments[i]));send('error',parts.join(' '));}catch(e){}return origErr.apply(console,arguments);};})();</script>
+<style id="btoan-preview-responsive-guard">*,*::before,*::after{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}img,svg,video,canvas,iframe{max-width:100%;height:auto}table{max-width:100%}@media (max-width:640px){body{overflow-x:hidden;overflow-wrap:break-word;font-size:clamp(14px,3.8vw,16px)}h1{font-size:clamp(1.35rem,5.5vw,2rem)!important;line-height:1.25!important}h2{font-size:clamp(1.15rem,4.5vw,1.55rem)!important;line-height:1.3!important}h3{font-size:clamp(1rem,4vw,1.25rem)!important}table{display:block;max-width:100%;overflow-x:auto}.modal,[role="dialog"]{max-width:96vw!important;max-height:90dvh!important;overflow-y:auto!important}}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kho File & Tiện Ích - Btoan AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col justify-between">
+
+    <!-- APP CONTAINER -->
+    <div class="max-w-4xl mx-auto p-4 sm:p-6 w-full space-y-6">
+        
+        <!-- HEADER -->
+        <header class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md">
+                    <i class="fa-solid fa-folder-open text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-slate-900">Kho File Trực Tuyến</h1>
+                    <p class="text-xs text-slate-500" id="user-role-display">Chưa đăng nhập</p>
+                </div>
+            </div>
+            <div id="auth-actions" class="flex items-center gap-2"></div>
+        </header>
+
+        <!-- AUTH SECTION (Login / Register) -->
+        <div id="auth-view" class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-100 mt-10">
+            <div class="flex border-b mb-6">
+                <button onclick="switchTab('login')" id="tab-login" class="flex-1 pb-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 transition">Đăng Nhập</button>
+                <button onclick="switchTab('register')" id="tab-register" class="flex-1 pb-3 font-semibold text-slate-400 border-b-2 border-transparent transition">Đăng Ký</button>
+            </div>
+
+            <!-- Form Đăng Nhập -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Tên đăng nhập</label>
+                    <input type="text" id="login-user" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Nhập tên đăng nhập">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Mật khẩu</label>
+                    <input type="password" id="login-pass" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Nhập mật khẩu">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white font-medium py-2.5 rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">Đăng Nhập</button>
+            </form>
+
+            <!-- Form Đăng Ký -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Tên đăng nhập mới</label>
+                    <input type="text" id="reg-user" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Mật khẩu</label>
+                    <input type="password" id="reg-pass" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white font-medium py-2.5 rounded-xl hover:bg-emerald-700 transition shadow-lg shadow-emerald-100">Tạo Tài Khoản</button>
+            </form>
+        </div>
+
+        <!-- DASHBOARD VIEW (Kho File & Tiện ích) -->
+        <div id="dashboard-view" class="hidden space-y-6">
+            
+            <!-- ADMIN PANEL (Chỉ hiển thị khi là admin) -->
+            <div id="admin-panel" class="bg-indigo-900 text-white p-6 rounded-2xl shadow-md hidden space-y-4">
+                <h2 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i> Bảng Điều Khiển Quản Trị (Admin Panel)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-indigo-800 p-4 rounded-xl space-y-2">
+                        <h3 class="font-semibold text-sm text-indigo-200">Danh sách tài khoản hệ thống</h3>
+                        <div id="admin-user-list" class="space-y-1 max-h-36 overflow-y-auto text-sm"></div>
+                    </div>
+                    <div class="bg-indigo-800 p-4 rounded-xl space-y-3">
+                        <h3 class="font-semibold text-sm text-indigo-200">Thêm tài khoản mới</h3>
+                        <form onsubmit="adminAddUser(event)" class="space-y-2">
+                            <input type="text" id="adm-new-user" placeholder="Tên tài khoản" required class="w-full px-3 py-1.5 rounded-lg text-slate-900 text-sm">
+                            <input type="password" id="adm-new-pass" placeholder="Mật khẩu" required class="w-full px-3 py-1.5 rounded-lg text-slate-900 text-sm">
+                            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-medium py-1.5 rounded-lg text-sm transition">Tạo Tài Khoản</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN UPLOAD BOX -->
+            <div id="admin-box" class="bg-white p-6 rounded-2xl shadow-sm border border-indigo-100 hidden">
+                <h2 class="font-bold text-slate-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-indigo-600"></i> Đăng tải file hoặc thêm liên kết (Admin)</h2>
+                <form onsubmit="handleUpload(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <input type="text" id="file-name" placeholder="Tên tiêu đề file/liên kết" required class="px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="file-url" placeholder="Dán Link URL / Google Drive" class="px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white font-medium py-2.5 rounded-xl hover:bg-indigo-700 transition">Thêm Vào Kho Tài Liệu</button>
+                </form>
+            </div>
+
+            <!-- FILE LIST -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <h2 class="font-bold text-slate-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-box-archive text-indigo-600"></i> Danh sách tài liệu</h2>
+                <div id="file-list" class="divide-y divide-slate-100"></div>
+            </div>
+
+            <!-- CHAT ONLINE -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                <h2 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-comments text-indigo-600"></i> Phòng Chat Trực Tuyến</h2>
+                <div id="chat-box" class="bg-slate-50 border border-slate-200 rounded-xl p-4 h-48 overflow-y-auto space-y-3"></div>
+                <form onsubmit="handleSendChat(event)" class="flex gap-2">
+                    <input type="text" id="chat-input" placeholder="Nhập tin nhắn..." required class="flex-1 px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-xl transition font-medium">Gửi</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MỤC HỖ TRỢ & NÚT TIKTOK (FOOTER) -->
+    <footer class="bg-white border-t border-slate-100 py-4 px-6 mt-10">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-3">
+            <p>© 2025 Kho File Trực Tuyến. All rights reserved.</p>
+            <a href="https://www.tiktok.com/@H.phongkk123" target="_blank" class="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-xl font-medium hover:bg-slate-800 transition shadow-sm">
+                <i class="fa-brands fa-tiktok text-sm"></i>
+                <span>Hỗ trợ TikTok: H.phongkk123</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC TRỰC TIẾP -->
+    
+<script>
+const db = {
+    users: [
+        { username: 'admin', pass: 'KABAN-123-KEY' }
+    ],
+    files: [
+        { name: 'Tài liệu hướng dẫn hệ thống mẫu', url: 'https://example.com', uploader: 'admin', date: '26/02/2025' }
+    ],
+    messages: [
+        { user: 'admin', text: 'Chào mừng các bạn đến với kho file!', time: '12:00' }
+    ],
+    currentUser: null
+};
+
+function initApp() {
+    if (db.currentUser) {
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('dashboard-view').classList.remove('hidden');
+        document.getElementById('user-role-display').innerText = `Xin chào, ${db.currentUser.username} (${db.currentUser.username === 'admin' ? 'Quản trị viên' : 'Thành viên'})`;
+        
+        document.getElementById('auth-actions').innerHTML = `
+            <button onclick="logout()" class="bg-amber-50 text-amber-600 px-3 py-2 rounded-xl text-xs font-medium hover:bg-amber-100 transition flex items-center gap-1">
+                <i class="fa-solid fa-right-left"></i> Chuyển TK
+            </button>
+            <button onclick="logout()" class="bg-rose-50 text-rose-600 px-3 py-2 rounded-xl text-xs font-medium hover:bg-rose-100 transition">Đăng xuất</button>
+        `;
+
+        if (db.currentUser.username === 'admin') {
+            document.getElementById('admin-box').classList.remove('hidden');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            renderAdminUsers();
+        } else {
+            document.getElementById('admin-box').classList.add('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+        }
+        renderFiles();
+        renderChat();
+    } else {
+        document.getElementById('auth-view').classList.remove('hidden');
+        document.getElementById('dashboard-view').classList.add('hidden');
+        document.getElementById('user-role-display').innerText = 'Chưa đăng nhập';
+        document.getElementById('auth-actions').innerHTML = '';
+    }
+}
+
+function switchTab(tab) {
+    if (tab === 'login') {
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('register-form').classList.add('hidden');
+        document.getElementById('tab-login').className = "flex-1 pb-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 transition";
+        document.getElementById('tab-register').className = "flex-1 pb-3 font-semibold text-slate-400 border-b-2 border-transparent transition";
+    } else {
+        document.getElementById('login-form').classList.add('hidden');
+        document.getElementById('register-form').classList.remove('hidden');
+        document.getElementById('tab-register').className = "flex-1 pb-3 font-semibold text-emerald-600 border-b-2 border-emerald-600 transition";
+        document.getElementById('tab-login').className = "flex-1 pb-3 font-semibold text-slate-400 border-b-2 border-transparent transition";
+    }
+}
+
+function handleLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value.trim();
+
+    const found = db.users.find(x => x.username === u && x.pass === p);
+    if (found) {
+        db.currentUser = found;
+        initApp();
+    } else {
+        alert('Tên đăng nhập hoặc mật khẩu không chính xác!');
+    }
+}
+
+function handleRegister(e) {
+    e.preventDefault();
+    const u = document.getElementById('reg-user').value.trim();
+    const p = document.getElementById('reg-pass').value.trim();
+
+    if (db.users.some(x => x.username === u)) {
+        alert('Tên đăng nhập đã tồn tại!');
+        return;
+    }
+
+    db.users.push({ username: u, pass: p });
+    alert('Đăng ký thành công! Hãy chuyển sang tab Đăng Nhập.');
+    switchTab('login');
+}
+
+function logout() {
+    db.currentUser = null;
+    initApp();
+}
+
+function handleUpload(e) {
+    e.preventDefault();
+    const name = document.getElementById('file-name').value.trim();
+    const url = document.getElementById('file-url').value.trim();
+
+    if (!name || !url) {
+        alert('Vui lòng điền đầy đủ tên và đường dẫn URL!');
+        return;
+    }
+
+    db.files.unshift({
+        name,
+        url,
+        uploader: db.currentUser.username,
+        date: new Date().toLocaleDateString('vi-VN')
+    });
+
+    document.getElementById('file-name').value = '';
+    document.getElementById('file-url').value = '';
+    renderFiles();
+}
+
+function renderFiles() {
+    const listEl = document.getElementById('file-list');
+    if (db.files.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-400 text-center py-4">Kho file hiện đang trống.</p>`;
+        return;
+    }
+
+    let html = '';
+    db.files.forEach((f) => {
+        html += `
+            <div class="py-3.5 flex items-center justify-between">
+                <div class="flex items-center space-x-3 overflow-hidden">
+                    <div class="bg-indigo-50 text-indigo-600 p-2 rounded-lg shrink-0">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div class="truncate">
+                        <h4 class="font-medium text-slate-800 truncate">${f.name}</h4>
+                        <p class="text-xs text-slate-400">Đăng bởi: ${f.uploader} • ${f.date}</p>
+                    </div>
+                </div>
+                <a href="${f.url}" target="_blank" class="shrink-0 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 ml-3">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i> Xem/Tải
+                </a>
+            </div>
+        `;
+    });
+    listEl.innerHTML = html;
+}
+
+function renderAdminUsers() {
+    const listEl = document.getElementById('admin-user-list');
+    let html = '';
+    db.users.forEach((u, idx) => {
+        html += `
+            <div class="flex justify-between items-center bg-indigo-950 px-3 py-1.5 rounded-lg">
+                <span>${u.username} (${u.username === 'admin' ? 'Quản trị' : 'Thành viên'})</span>
+                ${u.username !== 'admin' ? `<button onclick="deleteUser('${u.username}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i> Xóa</button>` : ''}
+            </div>
+        `;
+    });
+    listEl.innerHTML = html;
+}
+
+function adminAddUser(e) {
+    e.preventDefault();
+    const u = document.getElementById('adm-new-user').value.trim();
+    const p = document.getElementById('adm-new-pass').value.trim();
+
+    if (db.users.some(x => x.username === u)) {
+        alert('Tên tài khoản đã tồn tại!');
+        return;
+    }
+
+    db.users.push({ username: u, pass: p });
+    document.getElementById('adm-new-user').value = '';
+    document.getElementById('adm-new-pass').value = '';
+    renderAdminUsers();
+    alert('Thêm tài khoản thành công!');
+}
+
+function deleteUser(username) {
+    if (confirm(`Bạn có chắc muốn xóa tài khoản ${username}?`)) {
+        db.users = db.users.filter(x => x.username !== username);
+        renderAdminUsers();
+    }
+}
+
+function handleSendChat(e) {
+    e.preventDefault();
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    db.messages.push({
+        user: db.currentUser.username,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+
+    input.value = '';
+    renderChat();
+}
+
+function renderChat() {
+    const chatBox = document.getElementById('chat-box');
+    let html = '';
+    db.messages.forEach(m => {
+        html += `
+            <div class="text-sm">
+                <span class="font-bold text-indigo-600">${m.user}:</span> 
+                <span class="text-slate-700">${m.text}</span>
+                <span class="text-[10px] text-slate-400 ml-2">${m.time}</span>
+            </div>
+        `;
+    });
+    chatBox.innerHTML = html;
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// Chạy khởi tạo ứng dụng
+initApp();
+</script>
+</body>
+</html>
